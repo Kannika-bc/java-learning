@@ -1,0 +1,202 @@
+# **1. Children Sum Property of Binary Tree**
+
+**Problem:** Check whether a binary tree satisfies the Children Sum Property.
+
+### **Definition**
+
+A binary tree satisfies the Children Sum Property if, for every non-leaf node:
+
+\\[ Node.val = Left.val + Right.val \\]
+
+- If the left child is NULL, consider its value as `0`.
+- If the right child is NULL, consider its value as `0`.
+- Leaf nodes automatically satisfy the property.
+
+### **Example**
+
+[Children sum parent in a Binary Tree](https://images.openai.com/static-rsc-4/IEIA7p4PTHuvAIN9sghrTk_0t46xGAg0mG4BWSn80ntUtKg_rMgANBFotl8EcdsXH3TELeYFvRJa_Kn2hfQfdPVD83MXNfedVATHb_gtoGW3UX2Jijn4KW3hujupT5UC-CI5YPNgt7KuaFUJteDvQRZ1JO3Oe1OcwutYL9NmeQE?purpose=inline)
+
+**Valid tree:** 10 = 4 + 6
+
+### **Java Code (Check Property)**
+
+```java
+class Solution {
+    public boolean isSumProperty(Node root) {
+
+        if(root == null) return true;
+
+        // Leaf node
+        if(root.left == null && root.right == null)
+            return true;
+
+        int left = (root.left != null) ? root.left.data : 0;
+        int right = (root.right != null) ? root.right.data : 0;
+
+        // Check current node
+        if(root.data != left + right)
+            return false;
+
+        // Check left and right subtrees
+        return isSumProperty(root.left) &&
+               isSumProperty(root.right);
+    }
+}
+```
+
+### **Algorithm**
+
+1. If root is NULL, return true.
+2. If the node is a leaf, return true.
+3. Calculate left child + right child.
+4. If the sum is not equal to the current node, return false.
+5. Recursively check left and right subtrees.
+6. If all nodes satisfy the condition, return true.
+
+**Time Complexity:** \\(O(N)\\) — Visit every node once.
+
+**Space Complexity:** \\(O(H)\\) — Recursive stack, where H is tree height.
+
+# **2. Convert Binary Tree to Satisfy Children Sum Property**
+
+**Problem:** Modify the given binary tree so that it satisfies the Children Sum Property.
+
+### **Important observation**
+
+We are allowed to **only increase node values**, never decrease them.
+
+### **Algorithm**
+
+There are two main steps:
+
+**Step 1: Move top-down**
+
+- Calculate the sum of left and right children.
+- If child sum is greater than or equal to the current node:
+  - Update the current node with the child sum.
+- Otherwise:
+  - Increase the left child if it exists.
+  - Otherwise increase the right child.
+  - Make the child value equal to the parent value.
+
+**Step 2: Move bottom-up**
+
+- Recursively process left and right subtrees.
+- After recursion, update the current node:
+
+\\[ Node.val = Left.val + Right.val \\]
+
+\- This ensures the parent satisfies the property after its children are updated.
+
+### **Java Code**
+
+```java
+class Solution {
+
+    public void changeTree(TreeNode root) {
+
+        if(root == null) return;
+
+        int childSum = 0;
+
+        if(root.left != null)
+            childSum += root.left.val;
+
+        if(root.right != null)
+            childSum += root.right.val;
+
+        // Step 1: Top-down traversal
+        if(childSum >= root.val) {
+            root.val = childSum;
+        }
+        else {
+
+            if(root.left != null)
+                root.left.val = root.val;
+
+            else if(root.right != null)
+                root.right.val = root.val;
+        }
+
+        // Recursively process children
+        changeTree(root.left);
+        changeTree(root.right);
+
+        // Step 2: Bottom-up traversal
+        int total = 0;
+
+        if(root.left != null)
+            total += root.left.val;
+
+        if(root.right != null)
+            total += root.right.val;
+
+        // Update parent with child sum
+        if(root.left != null || root.right != null)
+            root.val = total;
+    }
+}
+```
+
+### **Dry Run**
+
+Consider this tree:
+
+## **Before conversion**
+
+## **After conversion**
+
+Verified: 12 = 7 + 5 and 7 = 2 + 5
+
+**Step-by-step:**
+
+1\. Root = 10, child sum = 5 + 3 = 8.
+
+- 8 is smaller than 10.
+- Increase left child to 10.
+
+2\. Node 10's left child is now 10, with children 2 and 1.
+
+- Child sum = 3, smaller than 10.
+- Increase left child to 10.
+
+3\. Bottom-up update:
+
+- Left leaf values become 10 and 1?
+- Their parent becomes their sum.
+- The root is updated using its children's final values.
+
+The final tree shown above illustrates the property, but the exact conversion from the input tree is:
+
+- Root's left subtree becomes 11.
+- Root's right subtree remains 3.
+- Root becomes 14.
+
+So the actual converted tree is:
+
+14 = 11 + 3
+
+### **Complexity**
+
+- **Time Complexity:** \\(O(N)\\) — Every node is visited once.
+- **Space Complexity:** \\(O(H)\\) — Recursion stack.
+
+## **Quick Revision – Interview**
+
+| Problem              | Main idea                            |
+| -------------------- | ------------------------------------ |
+| Check Children Sum   | Compare node with left + right       |
+| Convert Children Sum | Top-down increase + bottom-up update |
+
+**Remember these points:**
+
+1. Leaf nodes automatically satisfy the property.
+2. Never decrease a node value.
+3. First traversal: propagate values downward.
+4. Second traversal: update parents using children.
+5. Use postorder logic for the final parent update.
+
+**Most important difference:**
+
+- Checking: Only verify the condition.
+- Conversion: Modify the tree while ensuring values only increase.
