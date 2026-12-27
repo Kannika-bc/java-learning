@@ -1,0 +1,175 @@
+# **Insert into a Binary Search Tree (BST)**
+
+### **1. Problem Statement**
+
+Insert a given value into a BST while maintaining the BST property.
+
+**BST Property:**
+
+- Left subtree contains smaller values.
+- Right subtree contains greater values.
+
+### **2. Approach – Iterative**
+
+**Intuition:**
+
+1. If root is null, create a new node.
+2. Start traversing from root.
+3. If value is smaller, move left.
+4. If value is greater, move right.
+5. When a null position is found, insert the new node.
+
+**Java Code:**
+
+```java
+public TreeNode insertIntoBST(TreeNode root, int val) {
+
+    if(root == null) {
+        return new TreeNode(val);
+    }
+
+    TreeNode curr = root;
+
+    while(true) {
+
+        if(val < curr.val) {
+
+            if(curr.left == null) {
+                curr.left = new TreeNode(val);
+                break;
+            }
+
+            curr = curr.left;
+        }
+
+        else {
+
+            if(curr.right == null) {
+                curr.right = new TreeNode(val);
+                break;
+            }
+
+            curr = curr.right;
+        }
+    }
+
+    return root;
+}
+```
+
+### **3. Approach – Recursive**
+
+**Intuition:**
+
+- If root is null → create a new node (insertion point found).
+- If value is smaller → recursively insert into left subtree.
+- If value is greater → recursively insert into right subtree.
+- Return root to maintain the original tree.
+
+**Java Code:**
+
+```java
+public TreeNode insertIntoBST(TreeNode root, int val) {
+
+    if(root == null) {
+        return new TreeNode(val);
+    }
+
+    if(val < root.val) {
+        root.left = insertIntoBST(root.left, val);
+    }
+    else {
+        root.right = insertIntoBST(root.right, val);
+    }
+
+    return root;
+}
+```
+
+### **4. Dry Run**
+
+Insert `6` into the BST:
+
+```plaintext
+        10
+       /  \
+      5    15
+     / \
+    3   7
+```
+
+Steps:
+
+1. 6 < 10 → Go left.
+2. 6 > 5 → Go right.
+3. 6 < 7 → Go left.
+4. Left of 7 is null → Insert 6.
+
+Final BST:
+
+```plaintext
+        10
+       /  \
+      5    15
+     / \
+    3   7
+       /
+      6
+```
+
+### **5. Can we insert between existing nodes?**
+
+Yes, but there is a difference.
+
+**Standard BST insertion:**
+
+- Always inserts at a null position (leaf position).
+- Does not rearrange existing nodes.
+
+**Insertion with restructuring:**
+
+- Can insert a node between existing nodes by changing pointers.
+- Must maintain the BST property.
+
+Example: Instead of inserting 6 as the left child of 7, we could make 6 the parent of 7.
+
+```plaintext
+        10
+       /
+      5
+     / \
+    3   6
+         \
+          7
+```
+
+Both structures are valid BSTs.
+
+### **6. Complexity**
+
+Let H = height of BST.
+
+| Complexity      | Iterative | Recursive |
+| --------------- | --------- | --------- |
+| Time            | O(H)      | O(H)      |
+| Auxiliary Space | O(1)      | O(H)      |
+
+- Balanced BST: O(log N)
+- Skewed BST: O(N)
+
+### **7. Quick Revision**
+
+| Condition           | Action               |
+| ------------------- | -------------------- |
+| root == null        | Create new node      |
+| val < root.val      | Go left              |
+| val > root.val      | Go right             |
+| Found null position | Insert node          |
+| End                 | Return original root |
+
+**Important interview points:**
+
+- Standard BST insertion happens at a null child position.
+- Existing nodes are not rearranged.
+- Always return the original root.
+- Duplicate handling depends on the implementation. Here, duplicates go to the right subtree.
