@@ -1,0 +1,74 @@
+## **LCA in Binary Search Tree (BST) – Iterative Approach**
+
+**Intuition:** Use the BST property to find the Lowest Common Ancestor without traversing the entire tree.
+
+- Left subtree → smaller values.
+- Right subtree → greater values.
+
+### **Java Code with line-by-line explanation**
+
+```java
+if (root == null) {
+    return null;
+}
+// If tree is empty, LCA doesn't exist.
+
+while (root != null) {
+
+    if (p.val < root.val && q.val < root.val) {
+        root = root.left;
+    }
+    // Both nodes are smaller → move left.
+
+    else if (p.val > root.val && q.val > root.val) {
+        root = root.right;
+    }
+    // Both nodes are greater → move right.
+
+    else {
+        return root;
+    }
+    // Nodes are on opposite sides OR one equals root.
+    // Current root is the LCA.
+}
+
+return null;
+```
+
+### **Dry Run**
+
+```plaintext
+        6
+       / \
+      2   8
+       \
+        4
+```
+
+Find LCA of `2` and `4`.
+
+| Root | Condition       | Action    |
+| ---- | --------------- | --------- |
+| 6    | Both smaller    | Move left |
+| 2    | One equals root | Return 2  |
+
+**Answer: 2**
+
+### **Complexity**
+
+- Time: \\(O(H)\\) — H is the height of BST.
+- Space: \\(O(1)\\) — iterative approach.
+
+| BST Type     | Time Complexity |
+| ------------ | --------------- |
+| Balanced BST | O(log N)        |
+| Skewed BST   | O(N)            |
+
+### **Important observations**
+
+1. Both values smaller → Left.
+2. Both values greater → Right.
+3. Values split across left and right → Current root is LCA.
+4. If `root` equals `p` or `q` → Current root is LCA.
+
+**Remember:** This approach works only for a BST, not a general Binary Tree.
